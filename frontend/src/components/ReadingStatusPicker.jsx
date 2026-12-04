@@ -181,6 +181,24 @@ export default function ReadingStatusPicker({ workId, editions, workTitle }) {
         }
     }
 
+    // Zadnja stran: obstojece okno za zakljucek; zapiranje pusti "trenutno berem"
+    function askFinished() {
+        setPrompt({
+            title: "You reached the last page",
+            fields: [
+                {
+                    name: "day",
+                    label: "Finished on",
+                    value: todayIso(),
+                    required: true,
+                    min: openSession?.started_at,
+                    hint: "Mark this book as read?",
+                },
+            ],
+            submit: ({ day }) => save("read", day),
+        });
+    }
+
     function addFinishDate() {
         setPrompt({
             title: "Add finish date",
@@ -260,6 +278,7 @@ export default function ReadingStatusPicker({ workId, editions, workTitle }) {
                     editions={editions}
                     workTitle={workTitle}
                     onChange={(updated) => setEntry({ key, value: updated })}
+                    onLastPage={askFinished}
                 />
             )}
             {canReview(current) && (

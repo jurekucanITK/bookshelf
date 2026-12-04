@@ -101,7 +101,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T7 Vprašanje ob zadnji strani
 
-- [ ] Ko shranjena stran doseže število strani izdaje (`isLastPage`), `ReadingStatusPicker` odpre obstoječe okno za zaključek z naslovom "You reached the last page", namigom "Mark this book as read?" in datumom zaključka; "Save" pokliče `save("read", day)`, zapiranje okna pusti status "trenutno berem" (odločitev 2 v `plan.md`).
+- [x] Ko shranjena stran doseže število strani izdaje (`isLastPage`), `ReadingStatusPicker` odpre obstoječe okno za zaključek z naslovom "You reached the last page", namigom "Mark this book as read?" in datumom zaključka; "Save" pokliče `save("read", day)`, zapiranje okna pusti status "trenutno berem" (odločitev 2 v `plan.md`).
 - **Datoteke:**
   - `frontend/src/components/ReadingProgress.jsx`: po uspešnem shranjevanju pokliče `onLastPage()`,
   - `frontend/src/components/ReadingStatusPicker.jsx`: `onLastPage` nastavi `prompt` z `DatesForm`.

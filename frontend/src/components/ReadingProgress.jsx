@@ -3,13 +3,21 @@ import { apiFetch } from "../api.js";
 import {
     editionChoices,
     editionLabel,
+    isLastPage,
     progressErrorMessage,
     progressPayload,
     progressSummary,
 } from "../progress.js";
 
 // Napredek tekocega branja: izdaja in stran (US-09)
-export default function ReadingProgress({ workId, session, editions, workTitle, onChange }) {
+export default function ReadingProgress({
+    workId,
+    session,
+    editions,
+    workTitle,
+    onChange,
+    onLastPage,
+}) {
     const [mode, setMode] = useState("page");
     const [value, setValue] = useState("");
     const [saving, setSaving] = useState(false);
@@ -32,10 +40,10 @@ export default function ReadingProgress({ workId, session, editions, workTitle, 
                 body,
             });
             onChange(updated);
-            return true;
+            return updated;
         } catch (err) {
             setError(progressErrorMessage(err));
-            return false;
+            return null;
         } finally {
             setSaving(false);
         }
@@ -55,8 +63,13 @@ export default function ReadingProgress({ workId, session, editions, workTitle, 
 
     async function save(event) {
         event.preventDefault();
-        if (await send(progressPayload(session.edition_id, inputMode, value))) {
-            setValue("");
+        const updated = await send(progressPayload(session.edition_id, inputMode, value));
+        if (!updated) return;
+        setValue("");
+        // Ob zadnji strani vprasamo, ali je knjiga prebrana (AC-6)
+        const current = updated.sessions.find((s) => s.finished_at === null);
+        if (current && isLastPage(current.current_page, current.edition?.page_count)) {
+            onLastPage();
         }
     }
 

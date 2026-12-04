@@ -76,6 +76,7 @@ Testi:
 Git:
 - Delo poteka na ločeni veji, v `main` gre samo prek pull requesta. Na `main` ne commitaj.
 - Commit sporočila po Conventional Commits v slovenščini, npr. `feat: endpoint za oceno dela`. Opis PR v slovenščini.
+- Commit sporočila in opisi PR so s šumniki; pravilo brez šumnikov velja samo za docstringe in komentarje v kodi.
 
 ## Preden oddaš spremembo
 

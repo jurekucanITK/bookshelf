@@ -12,6 +12,7 @@ from app.db import get_db
 from app.models import (
     Edition,
     EditionStatus,
+    LibraryBook,
     ReadingEntry,
     ReadingSession,
     ReadingStatus,
@@ -95,7 +96,10 @@ def set_reading_status(
             db.rollback()
             entry = _entry(db, user, work_id)
     entry.status = data.status
-    _update_sessions(entry, data.status, data.day)
+    # Novo branje vnaprej dobi izdajo iz knjiznice (uporabnik jo lahko zamenja)
+    starting = data.status == ReadingStatus.reading and entry.open_session is None
+    edition_id = _owned_edition_id(db, user, work_id) if starting else None
+    _update_sessions(entry, data.status, data.day, edition_id)
 
     try:
         db.commit()
@@ -108,17 +112,36 @@ def set_reading_status(
     return entry
 
 
-def _update_sessions(entry: ReadingEntry, new_status: ReadingStatus, day: date | None) -> None:
+def _owned_edition_id(db: Session, user: User, work_id: int) -> int | None:
+    """Izdaja tega dela iz knjiznice uporabnika (nazadnje dodan izvod)."""
+    return db.scalar(
+        select(LibraryBook.edition_id)
+        .join(LibraryBook.edition)
+        .where(LibraryBook.user_id == user.id, Edition.work_id == work_id)
+        .order_by(LibraryBook.added_at.desc(), LibraryBook.id.desc())
+        .limit(1)
+    )
+
+
+def _update_sessions(
+    entry: ReadingEntry,
+    new_status: ReadingStatus,
+    day: date | None,
+    edition_id: int | None = None,
+) -> None:
     """Uskladi branja (ReadingSession) s statusom.
 
-    - reading: zacne novo branje, ce ga se ni (ponovno branje ohrani prejsnja)
+    - reading: zacne novo branje z izdajo edition_id, ce ga se ni (ponovno branje
+      ohrani prejsnja)
     - read: zakljuci tekoce branje; brez tekocega se branje shrani samo z datumom
     - want_to_read: tekoce branje se zavrze, zakljucena ostanejo
     """
     current = entry.open_session
     if new_status == ReadingStatus.reading:
         if current is None:
-            entry.sessions.append(ReadingSession(started_at=day or date.today()))
+            entry.sessions.append(
+                ReadingSession(started_at=day or date.today(), edition_id=edition_id)
+            )
         elif day is not None:
             current.started_at = day
     elif new_status == ReadingStatus.read:

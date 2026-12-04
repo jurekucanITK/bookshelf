@@ -51,7 +51,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T3 Vnaprejšnja izbira izdaje iz knjižnice
 
-- [ ] `set_reading_status` ob začetku novega branja nastavi `edition_id` na izdajo nazadnje dodanega izvoda tega dela iz uporabnikove knjižnice (odločitev 1 v `plan.md`).
+- [x] `set_reading_status` ob začetku novega branja nastavi `edition_id` na izdajo nazadnje dodanega izvoda tega dela iz uporabnikove knjižnice (odločitev 1 v `plan.md`).
 - **Datoteke:**
   - `backend/app/routers/reading.py`: pomožna `_owned_edition_id(db, user, work_id)`; `_update_sessions` dobi parameter `edition_id=None` in ga nastavi samo na novo `ReadingSession`; ostale veje ostanejo enake.
   - `backend/tests/test_api.py`: test spodaj.

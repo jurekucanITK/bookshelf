@@ -440,3 +440,12 @@ def test_progress_without_page_count_rejects_percent(client, user, edition):
     )
 
     assert response.status_code == 422
+
+
+def test_start_reading_preselects_owned_edition(client, user, paged_edition):
+    client.post("/library", json={"edition_id": paged_edition.id})
+
+    response = client.put(f"/reading/{paged_edition.work_id}", json={"status": "reading"})
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["edition_id"] == paged_edition.id

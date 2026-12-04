@@ -47,7 +47,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T3 Brisanje ocene in recenzije
 
-- [ ] Endpoint `DELETE /reading/{work_id}/review`, ki nastavi `rating` in `review` na `None`, status in branja ostanejo; vrne 204, brez vnosa 404.
+- [x] Endpoint `DELETE /reading/{work_id}/review`, ki nastavi `rating` in `review` na `None`, status in branja ostanejo; vrne 204, brez vnosa 404.
 - **Datoteke:**
   - `backend/app/routers/reading.py`: `clear_review`.
   - `backend/tests/test_api.py`: testi spodaj.

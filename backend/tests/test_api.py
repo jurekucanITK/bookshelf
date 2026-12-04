@@ -238,3 +238,28 @@ def test_review_update_of_other_user_returns_404(client, user, other_entry, db):
     db.refresh(other_entry)
     assert str(other_entry.rating) == "4.00"
     assert other_entry.review == "Not yours"
+
+
+def test_review_delete_keeps_book_read(client, user, edition):
+    work_id = edition.work_id
+    client.put(f"/reading/{work_id}", json={"status": "reading"})
+    _mark_read(client, work_id)
+    client.put(f"/reading/{work_id}/review", json={"rating": "3", "review": "Fine."})
+
+    response = client.delete(f"/reading/{work_id}/review")
+
+    assert response.status_code == 204
+    entry = client.get(f"/reading/{work_id}").json()
+    assert entry["status"] == "read"
+    assert entry["rating"] is None
+    assert entry["review"] is None
+    assert len(entry["sessions"]) == 1
+
+
+def test_review_delete_of_other_user_returns_404(client, user, other_entry, db):
+    response = client.delete(f"/reading/{other_entry.work_id}/review")
+
+    assert response.status_code == 404
+    db.refresh(other_entry)
+    assert str(other_entry.rating) == "4.00"
+    assert other_entry.review == "Not yours"

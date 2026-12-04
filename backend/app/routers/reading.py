@@ -157,6 +157,19 @@ def set_review(
     return entry
 
 
+@router.delete("/{work_id}/review", status_code=status.HTTP_204_NO_CONTENT)
+def clear_review(
+    work_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """Izbrise oceno in recenzijo; status in branja ostanejo."""
+    entry = _entry(db, user, work_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No reading status for this book")
+    entry.rating = None
+    entry.review = None
+    db.commit()
+
+
 @router.patch("/sessions/{session_id}", response_model=ReadingSessionOut)
 def update_session(
     session_id: int,

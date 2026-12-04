@@ -61,8 +61,10 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T4 Zadnja stran, zaključeno branje in tuji podatki
 
-- [ ] Testi, da zadnja stran ne spremeni statusa, da zaključeno branje ohrani stran in ga ni mogoče več spreminjati ter da tuji vnosi niso dostopni. Koda se ne spreminja (vedenje izhaja iz T1 in obstoječega `set_reading_status`); če kateri test pade, se popravi koda v `reading.py`.
-- **Datoteke:** `backend/tests/test_api.py`.
+- [x] Testi, da zadnja stran ne spremeni statusa, da zaključeno branje ohrani stran in ga ni mogoče več spreminjati ter da tuji vnosi niso dostopni. Koda se ne spreminja (vedenje izhaja iz T1 in obstoječega `set_reading_status`); če kateri test pade, se popravi koda v `reading.py`.
+- **Datoteke:**
+  - `backend/tests/conftest.py`: fixture `other_reading` (uporabnik `other-uid` s tekočim branjem dela iz `paged_edition` na strani 50), ker jo uporabljata oba testa AC-7.
+  - `backend/tests/test_api.py`: testi spodaj.
 - **AC:** AC-6, AC-7.
 - **Končano, ko** gredo skozi:
   - AC-6: `test_progress_last_page_keeps_reading_status` (stran 349 → status ostane `reading`), `test_finishing_keeps_last_page` (`PUT` statusa `read` → `current_page == 349`, nadaljnji `PUT .../progress` → 409),

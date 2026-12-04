@@ -449,3 +449,48 @@ def test_start_reading_preselects_owned_edition(client, user, paged_edition):
 
     assert response.status_code == 200
     assert _open_session(response.json())["edition_id"] == paged_edition.id
+
+
+def test_progress_last_page_keeps_reading_status(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 349},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "reading"
+    assert _open_session(response.json())["current_page"] == 349
+
+
+def test_finishing_keeps_last_page(client, user, paged_edition):
+    work_id = paged_edition.work_id
+    _start_reading(client, work_id)
+    client.put(f"/reading/{work_id}/progress", json={"edition_id": paged_edition.id, "page": 349})
+
+    finished = client.put(f"/reading/{work_id}", json={"status": "read"})
+    again = client.put(f"/reading/{work_id}/progress", json={"page": 10})
+
+    assert finished.status_code == 200
+    session = finished.json()["sessions"][0]
+    assert session["finished_at"] is not None
+    assert session["current_page"] == 349
+    assert again.status_code == 409
+
+
+def test_progress_of_other_user_returns_404(client, user, other_reading, db):
+    response = client.put(
+        f"/reading/{other_reading.reading_entry.work_id}/progress", json={"page": 1}
+    )
+
+    assert response.status_code == 404
+    db.refresh(other_reading)
+    assert other_reading.current_page == 50
+
+
+def test_progress_of_other_user_is_not_returned(client, user, other_reading):
+    response = client.get(f"/reading/{other_reading.reading_entry.work_id}")
+
+    assert response.status_code == 200
+    assert response.json() is None

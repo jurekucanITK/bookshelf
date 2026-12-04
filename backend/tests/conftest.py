@@ -18,7 +18,7 @@ from sqlalchemy import text
 from app.auth import get_token_claims
 from app.db import Base, SessionLocal, engine
 from app.main import app
-from app.models import Edition, ReadingEntry, ReadingStatus, User, Work
+from app.models import Edition, ReadingEntry, ReadingSession, ReadingStatus, User, Work
 
 TEST_CLAIMS = {"uid": "test-uid", "email": "test@example.com"}
 
@@ -78,6 +78,18 @@ def paged_edition(db, edition):
     db.add(paged)
     db.commit()
     return paged
+
+
+@pytest.fixture
+def other_reading(db, paged_edition):
+    """Tekoce branje drugega uporabnika na strani 50 izdaje paged_edition."""
+    other = User(id="other-uid", username="other", email="other@example.com")
+    entry = ReadingEntry(user=other, work_id=paged_edition.work_id, status=ReadingStatus.reading)
+    session = ReadingSession(edition_id=paged_edition.id, current_page=50)
+    entry.sessions.append(session)
+    db.add(entry)
+    db.commit()
+    return session
 
 
 @pytest.fixture

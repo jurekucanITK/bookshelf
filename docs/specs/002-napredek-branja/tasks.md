@@ -113,7 +113,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T8 Končno preverjanje
 
-- [ ] Lint, testi in build iz AGENTS.md ter ročni preizkus iz razdelka Preverjanje v `plan.md`; potrditvena polja nalog T1–T8 se označijo kot opravljena.
+- [x] Lint, testi in build iz AGENTS.md ter ročni preizkus iz razdelka Preverjanje v `plan.md`; potrditvena polja nalog T1–T8 se označijo kot opravljena.
 - **Datoteke:** `docs/specs/002-napredek-branja/tasks.md` (samo potrditvena polja; popravki napak gredo v commit naloge, ki jo zadevajo, ali v ločen `fix:` commit).
 - **AC:** AC-1 do AC-7.
 - **Končano, ko:**

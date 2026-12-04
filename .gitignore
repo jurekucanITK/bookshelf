@@ -19,3 +19,6 @@ firebase-service-account.json
 coverage.xml
 htmlcov/
 coverage/
+
+# Osebne nastavitve Claude Code
+.claude/settings.local.json

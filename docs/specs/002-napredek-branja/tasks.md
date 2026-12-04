@@ -75,12 +75,12 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T5 Čiste funkcije za napredek branja
 
-- [ ] Nova datoteka s funkcijami `canTrackProgress`, `progressSummary`, `progressPayload`, `editionChoices`, `editionLabel`, `isLastPage` in `progressErrorMessage` ter testi zanje.
+- [x] Nova datoteka s funkcijami `canTrackProgress`, `progressSummary`, `progressPayload`, `editionChoices`, `editionLabel`, `isLastPage` in `progressErrorMessage` ter testi zanje.
 - **Datoteke:** `frontend/src/progress.js`, `frontend/src/progress.test.js`.
 - **AC:** AC-1, AC-2, AC-3, AC-5, AC-6, AC-7.
 - **Končano, ko** gredo skozi:
   - AC-1: `it('canTrackProgress dovoli napredek samo pri tekocem branju')`,
-  - AC-2: `it('editionChoices zdruzi izdaje dela in izdajo branja brez podvojitev')`, `it('progressPayload brez vrednosti poslje samo izdajo')`,
+  - AC-2: `it('editionChoices zdruzi izdaje dela in izdajo branja brez podvojitev')`, `it('editionLabel opise izdajo z zalozbo, letom in stevilom strani')`, `it('progressPayload brez vrednosti poslje samo izdajo')`,
   - AC-3: `it('progressPayload poslje stran ali odstotek')`,
   - AC-5: `it('progressSummary izracuna odstotek in preostale strani')`, `it('progressSummary brez stevila strani vrne samo stran')`,
   - AC-6: `it('isLastPage prepozna zadnjo stran samo pri znanem stevilu strani')`,

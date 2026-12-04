@@ -57,6 +57,7 @@ Splošno:
 - Imena v kodi so angleška. Docstringi in komentarji so slovenski brez šumnikov, kratki in samo tam, kjer razlog ni očiten.
 - Sporočila napak API (`detail`) in besedila v uporabniškem vmesniku so angleška.
 - Drži se sloga datoteke, ki jo urejaš (zamik, narekovaji, podpičja). Ne preoblikuj kode, ki je ne spreminjaš, in ne poganjaj `ruff format`.
+- Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja; hook po vsakem urejanju odstrani neuporabljene uvoze.
 
 Backend:
 - Nov endpoint gre v obstoječi router domene. Router ima `prefix` in `tags`, nov router registriraj v `main.py`.

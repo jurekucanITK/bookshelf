@@ -19,7 +19,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T1 Vpis strani in izbira izdaje tekočega branja
 
-- [ ] Endpoint `PUT /reading/{work_id}/progress` za izdajo in stran (brez odstotka), odgovor z napredkom v `ReadingSessionOut`.
+- [x] Endpoint `PUT /reading/{work_id}/progress` za izdajo in stran (brez odstotka), odgovor z napredkom v `ReadingSessionOut`.
 - **Datoteke:**
   - `backend/app/schemas.py`: nova shema `ReadingProgressUpdate` (`edition_id: int | None`, `page: int | None` z `ge=0`); `ReadingSessionOut` dobi `edition_id`, `current_page` in `edition: EditionOut | None`.
   - `backend/app/routers/reading.py`: `set_progress` (popolna zamenjava: brez strani se `current_page` nastavi na `None`); 404 `"No reading status for this book"` brez vnosa, 409 `"not_reading"` pri statusu, ki ni `reading`, ali brez tekočega branja; pomožna `_progress_edition` (izdaja istega dela in vidna uporabniku, sicer 422 `"Edition does not belong to this book"`); 422 `"Page cannot be greater than the number of pages"`; `IntegrityError` → `rollback` in 422; v `list_reading` `selectinload(ReadingEntry.sessions).joinedload(ReadingSession.edition)`.

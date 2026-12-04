@@ -72,6 +72,15 @@ def edition(db):
 
 
 @pytest.fixture
+def paged_edition(db, edition):
+    """Druga izdaja dela iz edition z znanim stevilom strani."""
+    paged = Edition(work_id=edition.work_id, publisher="Tor", publish_year=2006, page_count=349)
+    db.add(paged)
+    db.commit()
+    return paged
+
+
+@pytest.fixture
 def other_entry(db, edition):
     """Prebrano delo z oceno in recenzijo drugega uporabnika."""
     other = User(id="other-uid", username="other", email="other@example.com")

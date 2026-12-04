@@ -183,6 +183,15 @@ class ReadingSessionOut(BaseModel):
     id: int
     started_at: date | None
     finished_at: date | None
+    edition_id: int | None
+    current_page: int | None
+    edition: EditionOut | None
+
+
+class ReadingProgressUpdate(BaseModel):
+    # Popolna zamenjava: brez strani se vpisana stran izbrise (npr. ob zamenjavi izdaje)
+    edition_id: int | None = None
+    page: int | None = Field(default=None, ge=0)
 
 
 class ReadingEntryOut(BaseModel):

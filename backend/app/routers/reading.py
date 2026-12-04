@@ -9,11 +9,20 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.auth import get_current_user
 from app.db import get_db
-from app.models import ReadingEntry, ReadingSession, ReadingStatus, User, Work
+from app.models import (
+    Edition,
+    EditionStatus,
+    ReadingEntry,
+    ReadingSession,
+    ReadingStatus,
+    User,
+    Work,
+)
 from app.routers.library import check_not_future
 from app.schemas import (
     ReadingEntryOut,
     ReadingItemOut,
+    ReadingProgressUpdate,
     ReadingSessionOut,
     ReadingSessionUpdate,
     ReadingStatusUpdate,
@@ -41,7 +50,10 @@ def list_reading(
     query = (
         select(ReadingEntry)
         .where(ReadingEntry.user_id == user.id)
-        .options(joinedload(ReadingEntry.work), selectinload(ReadingEntry.sessions))
+        .options(
+            joinedload(ReadingEntry.work),
+            selectinload(ReadingEntry.sessions).joinedload(ReadingSession.edition),
+        )
         .order_by(ReadingEntry.id.desc())
     )
     if reading_status is not None:
@@ -168,6 +180,61 @@ def clear_review(
     entry.rating = None
     entry.review = None
     db.commit()
+
+
+@router.put("/{work_id}/progress", response_model=ReadingEntryOut)
+def set_progress(
+    work_id: int,
+    data: ReadingProgressUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Nastavi izdajo in stran tekocega branja (popolna zamenjava)."""
+    entry = _entry(db, user, work_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No reading status for this book")
+    current = entry.open_session
+    if entry.status != ReadingStatus.reading or current is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_reading")
+
+    edition = _progress_edition(db, user, work_id, data.edition_id)
+    page = data.page
+    page_count = edition.page_count if edition is not None else None
+    if page is not None and page_count is not None and page > page_count:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Page cannot be greater than the number of pages",
+        )
+
+    current.edition_id = data.edition_id
+    current.current_page = page
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid page") from None
+    db.refresh(entry)
+    return entry
+
+
+def _progress_edition(
+    db: Session, user: User, work_id: int, edition_id: int | None
+) -> Edition | None:
+    """Izdaja tega dela, ki jo uporabnik vidi (potrjena ali jo je dodal sam)."""
+    if edition_id is None:
+        return None
+    edition = db.get(Edition, edition_id)
+    valid = (
+        edition is not None
+        and edition.work_id == work_id
+        and (edition.status == EditionStatus.approved or edition.added_by_user_id == user.id)
+    )
+    if not valid:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Edition does not belong to this book"
+        )
+    return edition
 
 
 @router.patch("/sessions/{session_id}", response_model=ReadingSessionOut)

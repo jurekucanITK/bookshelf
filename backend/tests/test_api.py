@@ -2,6 +2,9 @@
 
 from datetime import date
 
+from sqlalchemy import func, select
+
+from app.models import ReadingEntry
 from app.services import openlibrary
 
 
@@ -92,3 +95,112 @@ def test_finished_book_counts_towards_goal(client, user, edition):
     goal = client.put(f"/goals/{year}", json={"target_books": 12})
     assert goal.status_code == 200
     assert goal.json() == {"year": year, "target_books": 12, "read_count": 1}
+
+
+def _mark_read(client, work_id):
+    response = client.put(f"/reading/{work_id}", json={"status": "read"})
+    assert response.status_code == 200
+
+
+def test_review_for_read_book_is_saved(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/review", json={"rating": "4.25", "review": "Great heist."}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["rating"] == "4.25"
+    assert response.json()["review"] == "Great heist."
+
+
+def test_review_for_unread_book_returns_409(client, user, edition):
+    client.put(f"/reading/{edition.work_id}", json={"status": "reading"})
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "4"})
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "not_read"
+
+
+def test_review_without_reading_status_returns_404(client, user, edition):
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "4"})
+
+    assert response.status_code == 404
+
+
+def test_review_accepts_quarter_step_rating(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "3.75"})
+
+    assert response.status_code == 200
+    assert response.json()["rating"] == "3.75"
+
+
+def test_review_rejects_rating_between_steps(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "3.3"})
+
+    assert response.status_code == 422
+
+
+def test_review_rejects_rating_above_five(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "5.25"})
+
+    assert response.status_code == 422
+
+
+def test_rating_without_review_is_saved(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"rating": "2.5"})
+
+    assert response.status_code == 200
+    assert response.json()["rating"] == "2.50"
+    assert response.json()["review"] is None
+
+
+def test_review_without_rating_is_saved(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"review": "Loved it."})
+
+    assert response.status_code == 200
+    assert response.json()["rating"] is None
+    assert response.json()["review"] == "Loved it."
+
+
+def test_review_accepts_5000_characters(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"review": "a" * 5000})
+
+    assert response.status_code == 200
+    assert len(response.json()["review"]) == 5000
+
+
+def test_review_rejects_5001_characters(client, user, edition):
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/review", json={"review": "a" * 5001})
+
+    assert response.status_code == 422
+
+
+def test_review_save_again_overwrites_previous(client, user, edition, db):
+    _mark_read(client, edition.work_id)
+    client.put(f"/reading/{edition.work_id}/review", json={"rating": "2", "review": "Meh."})
+
+    response = client.put(
+        f"/reading/{edition.work_id}/review", json={"rating": "4.5", "review": "Better twice."}
+    )
+
+    assert response.status_code == 200
+    entry = client.get(f"/reading/{edition.work_id}").json()
+    assert entry["rating"] == "4.50"
+    assert entry["review"] == "Better twice."
+    assert db.scalar(select(func.count()).select_from(ReadingEntry)) == 1

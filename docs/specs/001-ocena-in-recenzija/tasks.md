@@ -19,7 +19,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T1 Shranjevanje ocene in recenzije
 
-- [ ] Sheme in endpoint `PUT /reading/{work_id}/review` z validacijo ocene, recenzije in statusa.
+- [x] Sheme in endpoint `PUT /reading/{work_id}/review` z validacijo ocene, recenzije in statusa.
 - **Datoteke:**
   - `backend/app/schemas.py`: uvoz `Decimal` in `Annotated`; nova shema `ReviewUpdate` (`rating` 0–5, `multiple_of=Decimal("0.25")`; `review` `max_length=5000`); `ReadingEntryOut` dobi `rating` in `review`.
   - `backend/app/routers/reading.py`: `set_review`; 404 `"No reading status for this book"` brez vnosa, 409 `"not_read"` pri statusu, ki ni `read`, prazna recenzija se shrani kot `None`, `IntegrityError` → `rollback` in 422.

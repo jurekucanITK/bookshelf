@@ -17,6 +17,7 @@ from app.schemas import (
     ReadingSessionOut,
     ReadingSessionUpdate,
     ReadingStatusUpdate,
+    ReviewUpdate,
 )
 
 router = APIRouter(prefix="/reading", tags=["reading"])
@@ -126,6 +127,34 @@ def clear_reading_status(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No reading status for this book")
     db.delete(entry)
     db.commit()
+
+
+@router.put("/{work_id}/review", response_model=ReadingEntryOut)
+def set_review(
+    work_id: int,
+    data: ReviewUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Nastavi oceno in recenzijo prebranega dela (obe polji se prepiseta)."""
+    entry = _entry(db, user, work_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No reading status for this book")
+    if entry.status != ReadingStatus.read:
+        raise HTTPException(status.HTTP_409_CONFLICT, "not_read")
+
+    entry.rating = data.rating
+    entry.review = (data.review or "").strip() or None
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid rating or review"
+        ) from None
+    db.refresh(entry)
+    return entry
 
 
 @router.patch("/sessions/{session_id}", response_model=ReadingSessionOut)

@@ -3,11 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiFetch, apiGet } from "../api.js";
 import { useAuth } from "../auth/AuthContext.js";
 import { READING_STATUSES, formatDate, todayIso } from "../books.js";
+import { canTrackProgress } from "../progress.js";
 import { canReview } from "../review.js";
 import Modal from "./Modal.jsx";
+import ReadingProgress from "./ReadingProgress.jsx";
 import ReviewForm from "./ReviewForm.jsx";
 
-export default function ReadingStatusPicker({ workId }) {
+export default function ReadingStatusPicker({ workId, editions, workTitle }) {
     const { profile } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -179,6 +181,24 @@ export default function ReadingStatusPicker({ workId }) {
         }
     }
 
+    // Zadnja stran: obstojece okno za zakljucek; zapiranje pusti "trenutno berem"
+    function askFinished() {
+        setPrompt({
+            title: "You reached the last page",
+            fields: [
+                {
+                    name: "day",
+                    label: "Finished on",
+                    value: todayIso(),
+                    required: true,
+                    min: openSession?.started_at,
+                    hint: "Mark this book as read?",
+                },
+            ],
+            submit: ({ day }) => save("read", day),
+        });
+    }
+
     function addFinishDate() {
         setPrompt({
             title: "Add finish date",
@@ -250,6 +270,16 @@ export default function ReadingStatusPicker({ workId }) {
                         Add date
                     </button>
                 </p>
+            )}
+            {canTrackProgress(current, openSession) && (
+                <ReadingProgress
+                    workId={workId}
+                    session={openSession}
+                    editions={editions}
+                    workTitle={workTitle}
+                    onChange={(updated) => setEntry({ key, value: updated })}
+                    onLastPage={askFinished}
+                />
             )}
             {canReview(current) && (
                 <ReviewForm

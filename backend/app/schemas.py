@@ -4,7 +4,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models import BookFormat, ReadingStatus, UserRole
 
@@ -183,6 +183,23 @@ class ReadingSessionOut(BaseModel):
     id: int
     started_at: date | None
     finished_at: date | None
+    edition_id: int | None
+    current_page: int | None
+    edition: EditionOut | None
+
+
+class ReadingProgressUpdate(BaseModel):
+    # Popolna zamenjava: brez strani se vpisana stran izbrise (npr. ob zamenjavi izdaje)
+    edition_id: int | None = None
+    page: int | None = Field(default=None, ge=0)
+    # Pretvori se v stran glede na stevilo strani izdaje; shrani se samo stran
+    percent: Annotated[Decimal, Field(ge=0, le=100, decimal_places=2)] | None = None
+
+    @model_validator(mode="after")
+    def page_or_percent(self):
+        if self.page is not None and self.percent is not None:
+            raise ValueError("Send either page or percent, not both")
+        return self
 
 
 class ReadingEntryOut(BaseModel):

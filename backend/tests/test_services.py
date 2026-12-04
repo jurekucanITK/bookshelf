@@ -1,12 +1,14 @@
-"""Testi pomoznih funkcij: ISBN in branje Goodreads izvoza."""
+"""Testi pomoznih funkcij: ISBN, branje Goodreads izvoza in napredek branja."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
 from app.models import ReadingStatus
 from app.services.goodreads import NotGoodreadsExport, parse_export
 from app.services.isbn import to_isbn13
+from app.services.progress import percent_to_page
 
 
 def test_to_isbn13_converts_valid_isbns():
@@ -46,3 +48,7 @@ def test_parse_export_reads_statuses_isbns_and_dates():
 def test_parse_export_rejects_other_csv():
     with pytest.raises(NotGoodreadsExport):
         parse_export(b"name,email\nAna,ana@example.com\n")
+
+
+def test_percent_to_page_rounds_half_up():
+    assert percent_to_page(Decimal("50"), 349) == 175

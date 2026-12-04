@@ -72,7 +72,11 @@ export default function BookPage() {
                             <Detail label="Genre" value={book.genre} />
                         )}
                     </dl>
-                    <ReadingStatusPicker workId={book.id} />
+                    <ReadingStatusPicker
+                        workId={book.id}
+                        editions={book.editions}
+                        workTitle={book.title}
+                    />
                     <LibraryStatus book={book} />
                     {book.description && (
                         <p className="max-w-2xl whitespace-pre-line text-ink-soft">

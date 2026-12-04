@@ -4,7 +4,7 @@ from datetime import date
 
 from sqlalchemy import func, select
 
-from app.models import ReadingEntry
+from app.models import Edition, ReadingEntry, Work
 from app.services import openlibrary
 
 
@@ -263,3 +263,234 @@ def test_review_delete_of_other_user_returns_404(client, user, other_entry, db):
     db.refresh(other_entry)
     assert str(other_entry.rating) == "4.00"
     assert other_entry.review == "Not yours"
+
+
+def _start_reading(client, work_id):
+    response = client.put(f"/reading/{work_id}", json={"status": "reading"})
+    assert response.status_code == 200
+
+
+def _open_session(entry):
+    return next(s for s in entry["sessions"] if s["finished_at"] is None)
+
+
+def test_progress_while_reading_is_saved(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 120},
+    )
+
+    assert response.status_code == 200
+    session = _open_session(response.json())
+    assert session["edition_id"] == paged_edition.id
+    assert session["current_page"] == 120
+
+
+def test_progress_for_want_to_read_returns_409(client, user, edition):
+    client.put(f"/reading/{edition.work_id}", json={"status": "want_to_read"})
+
+    response = client.put(f"/reading/{edition.work_id}/progress", json={"page": 10})
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "not_reading"
+
+
+def test_progress_for_read_book_returns_409(client, user, edition):
+    _start_reading(client, edition.work_id)
+    _mark_read(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/progress", json={"page": 10})
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "not_reading"
+
+
+def test_progress_without_reading_status_returns_404(client, user, edition):
+    response = client.put(f"/reading/{edition.work_id}/progress", json={"page": 10})
+
+    assert response.status_code == 404
+
+
+def test_progress_accepts_edition_of_same_work(client, user, edition):
+    _start_reading(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/progress", json={"edition_id": edition.id}
+    )
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["edition_id"] == edition.id
+
+
+def test_progress_rejects_edition_of_other_work(client, user, edition, db):
+    other_work = Work(title="The Hobbit", author="J. R. R. Tolkien")
+    other_work.editions.append(Edition(page_count=310))
+    db.add(other_work)
+    db.commit()
+    _start_reading(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/progress",
+        json={"edition_id": other_work.editions[0].id, "page": 10},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_edition_change_clears_page(client, user, edition, paged_edition):
+    work_id = edition.work_id
+    _start_reading(client, work_id)
+    client.put(
+        f"/reading/{work_id}/progress", json={"edition_id": paged_edition.id, "page": 200}
+    )
+
+    response = client.put(f"/reading/{work_id}/progress", json={"edition_id": edition.id})
+
+    assert response.status_code == 200
+    session = _open_session(response.json())
+    assert session["edition_id"] == edition.id
+    assert session["current_page"] is None
+
+
+def test_progress_rejects_negative_page(client, user, edition):
+    _start_reading(client, edition.work_id)
+
+    response = client.put(f"/reading/{edition.work_id}/progress", json={"page": -1})
+
+    assert response.status_code == 422
+
+
+def test_progress_rejects_page_above_page_count(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 350},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_without_edition_accepts_any_page(client, user, edition):
+    _start_reading(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/progress", json={"edition_id": None, "page": 5000}
+    )
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["current_page"] == 5000
+
+
+def test_reading_status_returns_progress(client, user, paged_edition):
+    work_id = paged_edition.work_id
+    _start_reading(client, work_id)
+    client.put(f"/reading/{work_id}/progress", json={"edition_id": paged_edition.id, "page": 175})
+
+    response = client.get(f"/reading/{work_id}")
+
+    assert response.status_code == 200
+    session = _open_session(response.json())
+    assert session["current_page"] == 175
+    assert session["edition"]["page_count"] == 349
+
+
+def test_progress_percent_is_converted_to_page(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "percent": "50"},
+    )
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["current_page"] == 175
+
+
+def test_progress_rejects_percent_above_100(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "percent": "100.5"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_rejects_page_and_percent_together(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 100, "percent": "50"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_without_page_count_rejects_percent(client, user, edition):
+    _start_reading(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/progress",
+        json={"edition_id": edition.id, "percent": "50"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_start_reading_preselects_owned_edition(client, user, paged_edition):
+    client.post("/library", json={"edition_id": paged_edition.id})
+
+    response = client.put(f"/reading/{paged_edition.work_id}", json={"status": "reading"})
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["edition_id"] == paged_edition.id
+
+
+def test_progress_last_page_keeps_reading_status(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 349},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "reading"
+    assert _open_session(response.json())["current_page"] == 349
+
+
+def test_finishing_keeps_last_page(client, user, paged_edition):
+    work_id = paged_edition.work_id
+    _start_reading(client, work_id)
+    client.put(f"/reading/{work_id}/progress", json={"edition_id": paged_edition.id, "page": 349})
+
+    finished = client.put(f"/reading/{work_id}", json={"status": "read"})
+    again = client.put(f"/reading/{work_id}/progress", json={"page": 10})
+
+    assert finished.status_code == 200
+    session = finished.json()["sessions"][0]
+    assert session["finished_at"] is not None
+    assert session["current_page"] == 349
+    assert again.status_code == 409
+
+
+def test_progress_of_other_user_returns_404(client, user, other_reading, db):
+    response = client.put(
+        f"/reading/{other_reading.reading_entry.work_id}/progress", json={"page": 1}
+    )
+
+    assert response.status_code == 404
+    db.refresh(other_reading)
+    assert other_reading.current_page == 50
+
+
+def test_progress_of_other_user_is_not_returned(client, user, other_reading):
+    response = client.get(f"/reading/{other_reading.reading_entry.work_id}")
+
+    assert response.status_code == 200
+    assert response.json() is None

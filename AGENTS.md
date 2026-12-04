@@ -18,8 +18,8 @@ docker compose up --build
 docker start bookshelf-test-db
 docker compose run --rm -e DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5433/bookshelf_test backend sh -c "pip install -q -r requirements-dev.txt && ruff check . && pytest"
 
-# lint in testi frontenda (oxlint, Vitest s pokritostjo)
-docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
+# lint, testi in build frontenda (oxlint, Vitest s pokritostjo, vite build)
+docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage && npm run build"
 
 # hiter lint brez Dockerja (lokalna orodja, ki jih uporablja tudi hook)
 backend/.venv/Scripts/ruff check backend
@@ -57,7 +57,7 @@ Splošno:
 - Imena v kodi so angleška. Docstringi in komentarji so slovenski brez šumnikov, kratki in samo tam, kjer razlog ni očiten.
 - Sporočila napak API (`detail`) in besedila v uporabniškem vmesniku so angleška.
 - Drži se sloga datoteke, ki jo urejaš (zamik, narekovaji, podpičja). Ne preoblikuj kode, ki je ne spreminjaš, in ne poganjaj `ruff format`.
-- Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja; hook po vsakem urejanju odstrani neuporabljene uvoze.
+- Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja; hook po vsakem urejanju odstrani neuporabljene uvoze. Če to ni mogoče, najprej dodaj uporabo in nato uvoz. Napaka hooka o nedefiniranem imenu je v tem vmesnem koraku pričakovana.
 
 Backend:
 - Nov endpoint gre v obstoječi router domene. Router ima `prefix` in `tags`, nov router registriraj v `main.py`.

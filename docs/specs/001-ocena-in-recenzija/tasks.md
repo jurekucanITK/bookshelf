@@ -61,7 +61,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T4 Čiste funkcije za oceno in recenzijo
 
-- [ ] Nova datoteka s funkcijami `RATING_OPTIONS`, `formatRating`, `canReview`, `REVIEW_MAX_LENGTH`, `reviewCounter` (šteje kodne točke), `reviewPayload` in `reviewErrorMessage` ter testi zanje.
+- [x] Nova datoteka s funkcijami `RATING_OPTIONS`, `formatRating`, `canReview`, `REVIEW_MAX_LENGTH`, `reviewCounter` (šteje kodne točke), `reviewPayload` in `reviewErrorMessage` ter testi zanje.
 - **Datoteke:** `frontend/src/review.js`, `frontend/src/review.test.js`.
 - **AC:** AC-1, AC-2, AC-3, AC-5.
 - **Končano, ko** gredo skozi:

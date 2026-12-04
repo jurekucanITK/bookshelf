@@ -85,7 +85,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T6 Opozorilo ob odstranitvi statusa
 
-- [ ] Ko ima vnos oceno ali recenzijo, potrditveno okno ob "Clear" opozori, da se izbrišeta tudi ocena in recenzija; brez potrditve se nič ne zgodi.
+- [x] Ko ima vnos oceno ali recenzijo, potrditveno okno ob "Clear" opozori, da se izbrišeta tudi ocena in recenzija; brez potrditve se nič ne zgodi.
 - **Datoteke:** `frontend/src/components/ReadingStatusPicker.jsx`.
 - **AC:** AC-5 (uporabnik oceno izbriše samo namenoma); odločitev 1 v `plan.md`.
 - **Končano, ko** lint ostane zelen in ročni preizkus pokaže: pri knjigi z oceno "Clear" odpre okno z opozorilom, "Cancel" pusti status in oceno, "OK" odstrani status; pri knjigi brez ocene se "Clear" obnaša kot prej.

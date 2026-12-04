@@ -50,6 +50,16 @@ export default function ReadingStatusPicker({ workId }) {
     }
 
     async function clear() {
+        // Ob odstranitvi statusa se izbriseta tudi ocena in recenzija
+        const hasReview = value?.rating != null || value?.review != null;
+        if (
+            hasReview &&
+            !window.confirm(
+                "Clear the reading status? Your rating and review will also be deleted.",
+            )
+        ) {
+            return;
+        }
         setError("");
         setSaving(true);
         try {

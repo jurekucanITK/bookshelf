@@ -90,7 +90,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T6 Napredek branja na strani knjige
 
-- [ ] Komponenta `ReadingProgress` (prikaz "Page 175 of 349 · 50% · 174 pages left" z vrstico napredka, izbira izdaje z `editionChoices` in opozorilom ob zamenjavi pri vpisani strani, vnos strani ali odstotka, kjer je "%" onemogočen brez `page_count`) in njena vključitev v `ReadingStatusPicker` samo pri `canTrackProgress(current, openSession)`.
+- [x] Komponenta `ReadingProgress` (prikaz "Page 175 of 349 · 50% · 174 pages left" z vrstico napredka, izbira izdaje z `editionChoices` in opozorilom ob zamenjavi pri vpisani strani, vnos strani ali odstotka, kjer je "%" onemogočen brez `page_count`) in njena vključitev v `ReadingStatusPicker` samo pri `canTrackProgress(current, openSession)`.
 - **Datoteke:**
   - `frontend/src/components/ReadingProgress.jsx` (nova),
   - `frontend/src/components/ReadingStatusPicker.jsx`: nova props `editions` in `workTitle`, prikaz `ReadingProgress` pod seznamom branj, `onChange` posodobi `entry`,

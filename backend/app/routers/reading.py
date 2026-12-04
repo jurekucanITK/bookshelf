@@ -28,6 +28,7 @@ from app.schemas import (
     ReadingStatusUpdate,
     ReviewUpdate,
 )
+from app.services.progress import percent_to_page
 
 router = APIRouter(prefix="/reading", tags=["reading"])
 
@@ -200,6 +201,13 @@ def set_progress(
     edition = _progress_edition(db, user, work_id, data.edition_id)
     page = data.page
     page_count = edition.page_count if edition is not None else None
+    if data.percent is not None:
+        if page_count is None:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Percent needs an edition with a known number of pages",
+            )
+        page = percent_to_page(data.percent, page_count)
     if page is not None and page_count is not None and page > page_count:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

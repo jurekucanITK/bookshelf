@@ -395,3 +395,48 @@ def test_reading_status_returns_progress(client, user, paged_edition):
     session = _open_session(response.json())
     assert session["current_page"] == 175
     assert session["edition"]["page_count"] == 349
+
+
+def test_progress_percent_is_converted_to_page(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "percent": "50"},
+    )
+
+    assert response.status_code == 200
+    assert _open_session(response.json())["current_page"] == 175
+
+
+def test_progress_rejects_percent_above_100(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "percent": "100.5"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_rejects_page_and_percent_together(client, user, paged_edition):
+    _start_reading(client, paged_edition.work_id)
+
+    response = client.put(
+        f"/reading/{paged_edition.work_id}/progress",
+        json={"edition_id": paged_edition.id, "page": 100, "percent": "50"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_progress_without_page_count_rejects_percent(client, user, edition):
+    _start_reading(client, edition.work_id)
+
+    response = client.put(
+        f"/reading/{edition.work_id}/progress",
+        json={"edition_id": edition.id, "percent": "50"},
+    )
+
+    assert response.status_code == 422

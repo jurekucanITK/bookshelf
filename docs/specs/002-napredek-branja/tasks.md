@@ -36,7 +36,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T2 Vpis napredka v odstotkih
 
-- [ ] Čista funkcija za pretvorbo odstotka v stran (`ROUND_HALF_UP`) in polje `percent` v endpointu iz T1.
+- [x] Čista funkcija za pretvorbo odstotka v stran (`ROUND_HALF_UP`) in polje `percent` v endpointu iz T1.
 - **Datoteke:**
   - `backend/app/services/progress.py` (nova): `percent_to_page(percent: Decimal, page_count: int) -> int`.
   - `backend/app/schemas.py`: `ReadingProgressUpdate` dobi `percent: Decimal | None` (`ge=0`, `le=100`, `decimal_places=2`) in `model_validator`, ki zavrne `page` in `percent` hkrati.

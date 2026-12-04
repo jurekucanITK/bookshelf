@@ -204,3 +204,37 @@ def test_review_save_again_overwrites_previous(client, user, edition, db):
     assert entry["rating"] == "4.50"
     assert entry["review"] == "Better twice."
     assert db.scalar(select(func.count()).select_from(ReadingEntry)) == 1
+
+
+def test_review_kept_after_status_change(client, user, edition):
+    work_id = edition.work_id
+    _mark_read(client, work_id)
+    client.put(f"/reading/{work_id}/review", json={"rating": "4", "review": "Reread soon."})
+
+    client.put(f"/reading/{work_id}", json={"status": "reading"})
+    while_reading = client.get(f"/reading/{work_id}").json()
+    client.put(f"/reading/{work_id}", json={"status": "read"})
+    read_again = client.get(f"/reading/{work_id}").json()
+
+    assert while_reading["rating"] == "4.00"
+    assert while_reading["review"] == "Reread soon."
+    assert read_again["rating"] == "4.00"
+    assert read_again["review"] == "Reread soon."
+
+
+def test_review_of_other_user_is_not_returned(client, user, other_entry):
+    response = client.get(f"/reading/{other_entry.work_id}")
+
+    assert response.status_code == 200
+    assert response.json() is None
+
+
+def test_review_update_of_other_user_returns_404(client, user, other_entry, db):
+    response = client.put(
+        f"/reading/{other_entry.work_id}/review", json={"rating": "1", "review": "Hacked"}
+    )
+
+    assert response.status_code == 404
+    db.refresh(other_entry)
+    assert str(other_entry.rating) == "4.00"
+    assert other_entry.review == "Not yours"

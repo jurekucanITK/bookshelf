@@ -35,7 +35,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T2 Ohranitev ob menjavi statusa in tuji podatki
 
-- [ ] Testi, da se ocena in recenzija ohranita ob menjavi statusa in da tuji vnosi niso dostopni. Koda endpointov se ne spreminja (vedenje izhaja iz T1 in obstoječega `set_reading_status`); če kateri test pade, se popravi koda v `reading.py`.
+- [x] Testi, da se ocena in recenzija ohranita ob menjavi statusa in da tuji vnosi niso dostopni. Koda endpointov se ne spreminja (vedenje izhaja iz T1 in obstoječega `set_reading_status`); če kateri test pade, se popravi koda v `reading.py`.
 - **Datoteke:**
   - `backend/tests/conftest.py`: fixture `other_entry` (uporabnik `other-uid`, vnos `read` za delo iz `edition`, `rating=Decimal("4.00")`, `review="Not yours"`).
   - `backend/tests/test_api.py`: testi spodaj.

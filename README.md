@@ -128,3 +128,38 @@ Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint
 - Omejitev: Open Library zavrača povezave z Renderja, zato nameščena aplikacija išče samo po lastnem katalogu. Lokalno iskanje po Open Library deluje.
 
 V GitHubu so nastavljene spremenljivke repozitorija `VITE_API_URL` in `VITE_FIREBASE_*` ter secrets okolja `production`: `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` in `RENDER_DEPLOY_HOOK_URL`. Na Renderju so nastavljeni `DATABASE_URL`, `CORS_ORIGINS` in `FIREBASE_CREDENTIALS_JSON`.
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). Agent v repozitoriju najde navodila, kontekst o projektu, ponovljive postopke, lint in teste ter dostop do GitHuba prek MCP.
+
+### Zagon
+
+Predpogoji so nameščen Claude Code, Docker in lokalna orodja, ki jih uporablja hook po urejanju datotek:
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\pip install ruff==0.17.6
+cd ..\frontend
+npm ci
+```
+
+Za MCP strežnik GitHub ustvari fine-grained žeton samo za branje (Actions, Contents, Issues, Pull requests) za ta repozitorij in ga shrani v okoljsko spremenljivko `GITHUB_PAT`:
+
+```powershell
+[Environment]::SetEnvironmentVariable("GITHUB_PAT", "github_pat_...", "User")
+```
+
+Nato v korenu repozitorija zaženi `claude`. Ob prvem zagonu potrdi strežnik `github` iz `.mcp.json`, z ukazom `/mcp` pa preveriš, da je povezan.
+
+### Datoteke za agenta
+
+- [`AGENTS.md`](AGENTS.md): glavna navodila za agenta: ukazi za zagon, lint in teste, struktura projekta, kje je dokumentacija, konvencije, pravilo, da pred oddajo požene lint in teste, ter datoteke, ki jih brez potrditve ne sme spreminjati.
+- [`CLAUDE.md`](CLAUDE.md): samo `@AGENTS.md`, da Claude Code prebere ista navodila.
+- [`.claude/settings.json`](.claude/settings.json): dovoljeni ukazi, ukazi s potrditvijo in prepovedi (branje `.env` in ključa Firebase, `rm -rf`, `git push --force`, `git reset --hard`) ter hook po urejanju.
+- [`.claude/hooks/lint.mjs`](.claude/hooks/lint.mjs): po vsakem urejanju zažene `ruff check --fix` za Python v `backend/` ali `oxlint --fix` za JavaScript v `frontend/`. Preostale napake vrne agentu.
+- [`.claude/skills/nov-endpoint/`](.claude/skills/nov-endpoint/SKILL.md): postopek za nov endpoint FastAPI s shemo, avtorizacijo, testi in klicem s frontenda.
+- [`.claude/skills/pisanje-testov/`](.claude/skills/pisanje-testov/SKILL.md): pisanje testov pytest in Vitest po konvencijah projekta in preslikava kriterijev sprejemljivosti v teste.
+- [`.mcp.json`](.mcp.json): MCP strežnik GitHub v načinu samo za branje, z orodji za Issues, pull requeste in GitHub Actions. Žeton se prebere iz `GITHUB_PAT`.
+- [`docs/specs/`](docs/specs/): specifikacije funkcionalnosti, razvitih z agentom (`spec.md`, `plan.md`, `tasks.md`).

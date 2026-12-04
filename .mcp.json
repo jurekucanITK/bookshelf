@@ -8,6 +8,17 @@
         "X-MCP-Toolsets": "default,actions",
         "X-MCP-Readonly": "true"
       }
+    },
+    "bookshelf": {
+      "type": "stdio",
+      "command": "mcp-server/.venv/Scripts/python.exe",
+      "args": ["mcp-server/run.py"],
+      "env": {
+        "BOOKSHELF_API_URL": "${BOOKSHELF_API_URL:-http://localhost:8000}",
+        "BOOKSHELF_FIREBASE_API_KEY": "${BOOKSHELF_FIREBASE_API_KEY}",
+        "BOOKSHELF_AGENT_EMAIL": "${BOOKSHELF_AGENT_EMAIL}",
+        "BOOKSHELF_AGENT_PASSWORD": "${BOOKSHELF_AGENT_PASSWORD}"
+      }
     }
   }
 }

@@ -108,3 +108,14 @@ Omejitve so nastavljene v `.claude/settings.json` in veljajo za vse seje v tem r
 
 - Skills so v `.claude/skills/`: `nov-endpoint` (nov endpoint FastAPI s shemo in testi) in `pisanje-testov` (testi po konvencijah tega projekta).
 - MCP strežnik GitHub je nastavljen v `.mcp.json` z naboroma orodij `default` in `actions`, samo za branje. Žeton je v okoljski spremenljivki `GITHUB_PAT`. Za Issues, PR in stanje cevovoda uporabi orodja `mcp__github__*`, ne `gh` ali `curl`. Če orodje manjka, povej, kateri nabor bi ga dodal, in `.mcp.json` ne spreminjaj sam.
+- `.mcp.json` vsebuje tudi strežnik `bookshelf` (glej spodaj).
+
+## MCP strežnik bookshelf
+
+`mcp-server/` je MCP strežnik (stdio, `MCPServer` iz `mcp` 2.x, `httpx`), ki kliče obstoječi API backenda kot ločen uporabnik agenta. Podrobnosti so v `mcp-server/README.md`.
+
+- Struktura: `bookshelf_mcp/` (`server.py` orodja in vira, `client.py` odjemalec API, `auth.py` prijava Firebase REST, `errors.py` prevod napak, `config.py`, `data_model.md`), `run.py` (vstop za `.mcp.json`). Lastno okolje `mcp-server/.venv` (`py -3.14`), odvisnosti v `requirements.txt`.
+- Orodja: `search_books`, `get_book`, `list_reading` (branje), `import_book`, `add_to_library`, `set_reading_status`, `update_progress` (pisanje). Vira: `bookshelf://data-model`, `bookshelf://me`.
+- Kdaj ga uporabiti: za preverjanje delovanja API-ja na živi aplikaciji (`docker compose up`) in pripravo podatkov v knjižnici agenta. Ne uporabljaj ga za podatke resničnih uporabnikov in ne namesto testov pytest.
+- Strežnik kliče samo API, zato backend zanj ne dobi posebnih poti. Nova orodja dodaj v `server.py`.
+- Poverilnice so samo v okoljskih spremenljivkah `BOOKSHELF_*`; ne zapisuj jih v datoteke.

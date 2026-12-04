@@ -95,7 +95,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T7 Končno preverjanje
 
-- [ ] Lint in testi iz AGENTS.md ter ročni preizkus iz razdelka Preverjanje v `plan.md`.
+- [x] Lint in testi iz AGENTS.md ter ročni preizkus iz razdelka Preverjanje v `plan.md`.
 - **Datoteke:** brez sprememb (popravki napak gredo v commit naloge, ki jo zadevajo, ali v ločen `fix:` commit).
 - **AC:** AC-1 do AC-7.
 - **Končano, ko:**

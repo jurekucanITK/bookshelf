@@ -18,6 +18,7 @@ Testi tečejo na pravi PostgreSQL bazi, katere ime konča na `_test`. Fixture so
 - `user`: testni uporabnik v bazi (potreben za endpointe z `get_current_user`),
 - `edition`: delo "The Final Empire" z eno izdajo (`edition.work_id` je id dela),
 - `db`: seja; po vsakem testu se vse tabele izpraznijo.
+- Za isto validacijsko pravilo napiši en test z veljavno vrednostjo in po en test za vsako vrsto neveljavne, ne testa za vsako mejo posebej.
 
 Kam:
 - `backend/tests/test_api.py`: testi prek HTTP s `client`,
@@ -44,6 +45,7 @@ def test_goal_rejects_zero_books(client, user):
 - Testirajo se samo čiste funkcije iz `frontend/src/*.js` in `frontend/src/auth/*.js`, test je v `*.test.js` ob datoteki.
 - Komponent in klicev backenda se ne testira; logiko iz komponente najprej premakni v čisto funkcijo.
 - Oblika: `import { expect, it } from 'vitest'`, `it('opis v slovenscini brez sumnikov', () => { ... })`, več `expect` v enem testu je v redu, če preverjajo isto pravilo.
+- Če testirana funkcija uvozi `api.js` (npr. `ApiError`), v testu zamenjaj Firebase z `vi.mock('./firebase.js', () => ({ auth: {} }))`, kot v `auth/errors.test.js`.
 
 ## 4. Zagon
 

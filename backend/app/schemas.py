@@ -1,7 +1,8 @@
 """Pydantic sheme za zahteve in odgovore API-ja."""
 
 from datetime import date, datetime
-from typing import Literal
+from decimal import Decimal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -191,6 +192,14 @@ class ReadingEntryOut(BaseModel):
     work_id: int
     status: ReadingStatus
     sessions: list[ReadingSessionOut]
+    rating: Decimal | None
+    review: str | None
+
+
+class ReviewUpdate(BaseModel):
+    # 0–5 v korakih po 0.25, kot rating_check v bazi
+    rating: Annotated[Decimal, Field(ge=0, le=5, multiple_of=Decimal("0.25"))] | None = None
+    review: str | None = Field(default=None, max_length=5000)
 
 
 class ReadingItemOut(ReadingEntryOut):

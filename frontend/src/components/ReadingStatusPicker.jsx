@@ -3,7 +3,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ApiError, apiFetch, apiGet } from "../api.js";
 import { useAuth } from "../auth/AuthContext.js";
 import { READING_STATUSES, formatDate, todayIso } from "../books.js";
+import { canReview } from "../review.js";
 import Modal from "./Modal.jsx";
+import ReviewForm from "./ReviewForm.jsx";
 
 export default function ReadingStatusPicker({ workId }) {
     const { profile } = useAuth();
@@ -48,6 +50,16 @@ export default function ReadingStatusPicker({ workId }) {
     }
 
     async function clear() {
+        // Ob odstranitvi statusa se izbriseta tudi ocena in recenzija
+        const hasReview = value?.rating != null || value?.review != null;
+        if (
+            hasReview &&
+            !window.confirm(
+                "Clear the reading status? Your rating and review will also be deleted.",
+            )
+        ) {
+            return;
+        }
         setError("");
         setSaving(true);
         try {
@@ -238,6 +250,13 @@ export default function ReadingStatusPicker({ workId }) {
                         Add date
                     </button>
                 </p>
+            )}
+            {canReview(current) && (
+                <ReviewForm
+                    workId={workId}
+                    entry={value}
+                    onChange={(updated) => setEntry({ key, value: updated })}
+                />
             )}
 
             {error && <p className="text-sm text-red-700">{error}</p>}

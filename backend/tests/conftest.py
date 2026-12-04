@@ -7,6 +7,8 @@ os.environ.setdefault(
 )
 os.environ.setdefault("FIREBASE_CREDENTIALS", "tests/no-firebase-key.json")
 
+from decimal import Decimal
+
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -16,7 +18,7 @@ from sqlalchemy import text
 from app.auth import get_token_claims
 from app.db import Base, SessionLocal, engine
 from app.main import app
-from app.models import Edition, User, Work
+from app.models import Edition, ReadingEntry, ReadingStatus, User, Work
 
 TEST_CLAIMS = {"uid": "test-uid", "email": "test@example.com"}
 
@@ -67,3 +69,19 @@ def edition(db):
     db.add(work)
     db.commit()
     return edition
+
+
+@pytest.fixture
+def other_entry(db, edition):
+    """Prebrano delo z oceno in recenzijo drugega uporabnika."""
+    other = User(id="other-uid", username="other", email="other@example.com")
+    entry = ReadingEntry(
+        user=other,
+        work_id=edition.work_id,
+        status=ReadingStatus.read,
+        rating=Decimal("4.00"),
+        review="Not yours",
+    )
+    db.add(entry)
+    db.commit()
+    return entry

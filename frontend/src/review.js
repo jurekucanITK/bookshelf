@@ -1,7 +1,14 @@
 // Pomozne funkcije za oceno in recenzijo (US-08)
 
-// 0-5 v korakih po 0.25, v obliki, kot jo vraca API ("3.75")
-export const RATING_OPTIONS = Array.from({ length: 21 }, (_, i) => (i * 0.25).toFixed(2))
+// Vrednost drsnika ("3.75", "5") v obliko za API ("3.75", "5.00"):
+// zaokrozi na korak 0.25 in omeji na 0-5, kot rating_check v bazi
+export function toApiRating(value) {
+  if (value === null || value === undefined || value === '') return null
+  const number = Number(value)
+  if (Number.isNaN(number)) return null
+  const quarter = Math.round(number * 4) / 4
+  return Math.min(5, Math.max(0, quarter)).toFixed(2)
+}
 
 export const REVIEW_MAX_LENGTH = 5000
 

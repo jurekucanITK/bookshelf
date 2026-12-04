@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import {
-  RATING_OPTIONS,
   canReview,
   formatRating,
   reviewCounter,
   reviewErrorMessage,
   reviewPayload,
+  toApiRating,
 } from './review.js'
 
 it('canReview dovoli oceno samo pri statusu prebrano', () => {
@@ -15,11 +15,19 @@ it('canReview dovoli oceno samo pri statusu prebrano', () => {
   expect(canReview(null)).toBe(false)
 })
 
-it('RATING_OPTIONS vsebuje ocene od 0 do 5 v korakih po 0.25', () => {
-  expect(RATING_OPTIONS).toHaveLength(21)
-  expect(RATING_OPTIONS[0]).toBe('0.00')
-  expect(RATING_OPTIONS[15]).toBe('3.75')
-  expect(RATING_OPTIONS[20]).toBe('5.00')
+it('toApiRating pretvori vrednost drsnika v oceno za API', () => {
+  expect(toApiRating('3.75')).toBe('3.75')
+  expect(toApiRating('0')).toBe('0.00')
+  expect(toApiRating('5')).toBe('5.00')
+  expect(toApiRating(null)).toBeNull()
+  expect(toApiRating('')).toBeNull()
+})
+
+it('toApiRating zaokrozi na korak 0.25 in omeji na 0 do 5', () => {
+  expect(toApiRating('3.3')).toBe('3.25')
+  expect(toApiRating('3.4')).toBe('3.50')
+  expect(toApiRating('5.25')).toBe('5.00')
+  expect(toApiRating('-1')).toBe('0.00')
 })
 
 it('formatRating odstrani odvecne nicle', () => {

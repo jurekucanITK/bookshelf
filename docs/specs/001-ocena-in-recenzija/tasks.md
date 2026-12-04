@@ -74,12 +74,13 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ### T5 Obrazec za oceno in recenzijo na strani knjige
 
-- [ ] Komponenta `ReviewForm` (prikaz ocene in recenzije, urejanje s `<select>` z 21 vrednostmi in `<textarea>` s števcem `used / 5000`, brisanje s potrditvijo) in njena vključitev v `ReadingStatusPicker` samo pri `canReview(current)`.
+- [x] Komponenta `ReviewForm` (prikaz ocene in recenzije, urejanje z drsnikom 0–5 s korakom 0,25, izpisom izbrane vrednosti `★ 3.75 / 5` in potrditvenim poljem "No rating", ki drsnik onemogoči, ter `<textarea>` s števcem `used / 5000`, brisanje s potrditvijo) in njena vključitev v `ReadingStatusPicker` samo pri `canReview(current)`. `RATING_OPTIONS` iz T4 nadomesti čista funkcija `toApiRating` (odločitev 2 v `plan.md`).
 - **Datoteke:**
   - `frontend/src/components/ReviewForm.jsx` (nova),
+  - `frontend/src/review.js` in `frontend/src/review.test.js`: `toApiRating` namesto `RATING_OPTIONS`, testa `it('toApiRating pretvori vrednost drsnika v oceno za API')` in `it('toApiRating zaokrozi na korak 0.25 in omeji na 0 do 5')` (AC-2),
   - `frontend/src/components/ReadingStatusPicker.jsx`: prikaz `ReviewForm` pod seznamom branj, `onChange` posodobi `entry`.
-- **AC:** AC-1 (obrazca ni pri drugem statusu), AC-3 (števec znakov), AC-4, AC-5, AC-6 (ponoven prikaz po vrnitvi na "Read").
-- **Končano, ko** lint in Vitest ostaneta zelena in ročni preizkus v aplikaciji (`docker compose up --build`) pokaže: obrazec samo pri statusu "Read"; shranjena ocena in recenzija se prikažeta po osvežitvi strani; števec se ob več kot 5000 znakih obarva rdeče in "Save" je onemogočen; "Delete" po potrditvi odstrani oceno in recenzijo, status ostane "Read"; po menjavi na "Currently reading" in nazaj na "Read" se ocena prikaže znova.
+- **AC:** AC-1 (obrazca ni pri drugem statusu), AC-2 (drsnik in `toApiRating`), AC-3 (števec znakov), AC-4, AC-5, AC-6 (ponoven prikaz po vrnitvi na "Read").
+- **Končano, ko** lint, Vitest in build ostanejo zeleni in ročni preizkus v aplikaciji (`docker compose up --build`) pokaže: obrazec samo pri statusu "Read"; drsnik se premika v korakih po 0,25 in ob njem se izpiše izbrana vrednost; "No rating" drsnik onemogoči in shrani recenzijo brez ocene; shranjena ocena in recenzija se prikažeta po osvežitvi strani; števec se ob več kot 5000 znakih obarva rdeče in "Save" je onemogočen; "Delete" po potrditvi odstrani oceno in recenzijo, status ostane "Read"; po menjavi na "Currently reading" in nazaj na "Read" se ocena prikaže znova.
 - **Commit:** `feat: obrazec za oceno in recenzijo na strani knjige`
 
 ### T6 Opozorilo ob odstranitvi statusa

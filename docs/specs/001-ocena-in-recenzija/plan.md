@@ -54,7 +54,7 @@ Izbriše oceno in recenzijo (`rating = None`, `review = None`), status in branja
 ## Frontend
 
 - `frontend/src/review.js` (nova, čiste funkcije):
-  - `RATING_OPTIONS`: `["0.00", "0.25", …, "5.00"]` (21 vrednosti, oblika enaka odgovoru API-ja),
+  - `toApiRating(value)`: vrednost drsnika pretvori v obliko za API (`"3.75"` → `"3.75"`, `"5"` → `"5.00"`), zaokroži na korak 0,25 in omeji na 0–5; prazna vrednost → `null`,
   - `formatRating(value)`: `"3.50"` → `"3.5"`, `"5.00"` → `"5"`, `null` → `null`,
   - `canReview(status)`: `true` samo za `"read"`,
   - `REVIEW_MAX_LENGTH = 5000` in `reviewCounter(text)` → `{ used, tooLong }`; šteje kodne točke (`[...text].length`), da se ujema s Pythonovim `len` in PostgreSQL `length`,
@@ -62,7 +62,7 @@ Izbriše oceno in recenzijo (`rating = None`, `review = None`), status in branja
   - `reviewErrorMessage(error)`: 409 `not_read` → "Only books you have read can be rated.", 422 → "Rating must be between 0 and 5 in steps of 0.25, and the review can have at most 5000 characters.", sicer "Could not save. Please try again.".
 - `frontend/src/components/ReviewForm.jsx` (nova): props `workId`, `entry`, `onChange(updatedEntry)`.
   - Prikaz: ocena (`★ 3.5 / 5`) in recenzija (`whitespace-pre-line`) ter gumba "Edit" in "Delete"; brez ocene in recenzije gumb "Rate and review".
-  - Urejanje: `<select>` z možnostjo "No rating" in `RATING_OPTIONS`, `<textarea>` s števcem `used / 5000` (rdeč in onemogočen "Save", ko je `tooLong`), "Save" in "Cancel".
+  - Urejanje: drsnik `<input type="range" min="0" max="5" step="0.25">` z izpisom izbrane vrednosti ob njem (`★ 3.75 / 5`) in potrditveno polje "No rating", ki drsnik onemogoči. Ob prvem vnosu je drsnik na 2,5 in "No rating" ni izbran; pri obstoječi recenziji brez ocene je "No rating" izbran. Ocena se pošlje kot `toApiRating(...)` ali `null`, ko je izbran "No rating". Sledi `<textarea>` s števcem `used / 5000` (rdeč in onemogočen "Save", ko je `tooLong`), "Save" in "Cancel".
   - Klici `apiFetch(`/reading/${workId}/review`, { method: "PUT", body: reviewPayload(...) })` in `DELETE` (z `window.confirm("Delete your rating and review?")`); napake prek `reviewErrorMessage`.
   - Slog: Tailwind razredi kot v `ReadingStatusPicker` (`border-line`, `bg-paper`, `bg-accent`, `text-muted`).
 - `frontend/src/components/ReadingStatusPicker.jsx`: pod seznamom branj `{canReview(current) && <ReviewForm workId={workId} entry={value} onChange={(v) => setEntry({ key, value: v })} />}`. Ker `PUT /reading/{work_id}` zdaj vrača `rating` in `review`, se ob vrnitvi na "Read" prikažeta znova (AC-6). Ob "Clear" pri vnosu z oceno ali recenzijo se v `window.confirm` doda opozorilo, da se izbrišeta (glej Odločitve).
@@ -75,7 +75,7 @@ Backend v `backend/tests/test_api.py` (fixture `client`, `user`, `edition`, nova
 | AC | Backend (pytest) | Frontend (Vitest) |
 |---|---|---|
 | AC-1 samo pri "prebrano" | `test_review_for_read_book_is_saved` (200, vrnjena `rating` in `review`), `test_review_for_unread_book_returns_409` (status `reading`, `detail == "not_read"`), `test_review_without_reading_status_returns_404` | `it('canReview dovoli oceno samo pri statusu prebrano')` |
-| AC-2 0–5 po 0,25 | `test_review_accepts_quarter_step_rating` (`"3.75"`), `test_review_rejects_rating_between_steps` (`3.3` → 422), `test_review_rejects_rating_above_five` (`5.25` → 422) | `it('RATING_OPTIONS vsebuje ocene od 0 do 5 v korakih po 0.25')`, `it('formatRating odstrani odvecne nicle')` |
+| AC-2 0–5 po 0,25 | `test_review_accepts_quarter_step_rating` (`"3.75"`), `test_review_rejects_rating_between_steps` (`3.3` → 422), `test_review_rejects_rating_above_five` (`5.25` → 422) | `it('toApiRating pretvori vrednost drsnika v oceno za API')`, `it('toApiRating zaokrozi na korak 0.25 in omeji na 0 do 5')`, `it('formatRating odstrani odvecne nicle')` |
 | AC-3 recenzija neobvezna, ≤ 5000, števec | `test_rating_without_review_is_saved`, `test_review_without_rating_is_saved`, `test_review_accepts_5000_characters`, `test_review_rejects_5001_characters` (422) | `it('reviewCounter steje znake in oznaci predolgo recenzijo')`, `it('reviewCounter steje emoji kot en znak')`, `it('reviewPayload prazno recenzijo in oceno poslje kot null')` |
 | AC-4 ena ocena na delo, prepis | `test_review_save_again_overwrites_previous` (dva PUT-a, GET vrne drugo vrednost, v bazi en `ReadingEntry`) | – |
 | AC-5 sprememba in izbris, knjiga ostane prebrana | `test_review_delete_keeps_book_read` (204, GET: `status == "read"`, `rating` in `review` `None`, branja ostanejo) | `it('reviewErrorMessage prevede napake API v sporocila')` |
@@ -99,5 +99,5 @@ Prikaz obrazca (AC-1 v UI) in števec (AC-3 v UI) se po konvenciji ne testirata 
 ## Odločitve
 
 1. "Clear" (`DELETE /reading/{work_id}`) izbriše cel vnos branja, s tem tudi oceno in recenzijo. Vedenje ostane, v potrditvenem oknu "Clear" se doda opozorilo, ko ima vnos oceno ali recenzijo.
-2. Ocena se izbira s `<select>` z 21 vrednostmi (natančni koraki 0,25, dostopno s tipkovnico), ne z zvezdicami.
+2. Ocena se izbira z drsnikom (`<input type="range">`, korak 0,25) z izpisom izbrane vrednosti in potrditvenim poljem "No rating", ne z zvezdicami. Drsnik ne dovoli neveljavne vrednosti in deluje s tipkovnico. Nadomestil je prvotni `<select>` z 21 vrednostmi, ker je bil seznam predolg.
 3. `PUT` z `rating: null` in `review: null` je dovoljen in deluje kot izbris.

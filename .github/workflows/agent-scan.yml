@@ -1,0 +1,43 @@
+name: Agent scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/SKILL.md"
+      - ".claude/skills/**"
+      - ".mcp.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Brez vhoda (< /dev/null) skener zavrne zagon vseh streznikov MCP
+      - name: Scan skills and MCP config
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          COLUMNS: 120
+        run: |
+          set -o pipefail
+          pipx run snyk-agent-scan==0.7.5 scan .mcp.json .claude/skills < /dev/null | tee scan.txt
+
+      - name: Comment results
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "## Snyk Agent Scan"
+            echo
+            echo '```'
+            cat scan.txt
+            echo '```'
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md

@@ -48,6 +48,7 @@ Testi backenda se ustavijo, če ime baze ne konča na `_test`. Testov nikoli ne 
 - `frontend/src/*.js`: čiste funkcije s testi v `*.test.js` ob njih.
 - `e2e/`: E2E testi s Playwrightom (`tests/*.spec.js`) in njihovo okolje (`docker-compose.yml` s Firebase Auth Emulatorjem, `seed.sql`).
 - `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `e2e` in `megalinter` (samo ob pull requestu), `deploy`.
+- `.github/workflows/agent-scan.yml`: varnostni pregled skillov in `.mcp.json` (Snyk Agent Scan). Zažene se samo ob pull requestu, ki jih spremeni, in ni obvezna preverba.
 
 ## Dokumentacija
 

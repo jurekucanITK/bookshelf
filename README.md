@@ -124,6 +124,8 @@ Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint
 
 Ločen workflow [`.github/workflows/agent-scan.yml`](.github/workflows/agent-scan.yml) s Cisco skill-scanner pregleda skille, z AgentShield pa `.mcp.json` in `.claude/`, ter rezultat objavi v komentarju pull requesta; zažene se samo, ko pull request spremeni `SKILL.md`, `.claude/` ali `.mcp.json`, in ni obvezna preverba.
 
+Po združitvi pull requesta v `main` agentni workflow [`.github/workflows/spec-check.md`](.github/workflows/spec-check.md) (GitHub Agentic Workflows, Copilot) spremembe primerja s specifikacijami in ADR-ji. K pull requestu doda komentar s povzetkom, ob odstopanjih pa ustvari še issue. Ročno se zažene s številko pull requesta.
+
 ### Namestitev
 
 - Frontend: Netlify

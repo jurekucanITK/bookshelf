@@ -49,7 +49,7 @@ Testi backenda se ustavijo, če ime baze ne konča na `_test`. Testov nikoli ne 
 - `e2e/`: E2E testi s Playwrightom (`tests/*.spec.js`) in njihovo okolje (`docker-compose.yml` s Firebase Auth Emulatorjem, `seed.sql`).
 - `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `e2e` in `megalinter` (samo ob pull requestu), `deploy`.
 - `.github/workflows/agent-scan.yml`: varnostni pregled skillov (Cisco skill-scanner) ter `.mcp.json` in `.claude/` (AgentShield). Zažene se samo ob pull requestu, ki spremeni `SKILL.md`, `.claude/` ali `.mcp.json`, in ni obvezna preverba.
-- `.github/workflows/spec-check.md`: agentni workflow (GitHub Agentic Workflows, Copilot), ki po združitvi pull requesta v `main` preveri skladnost s specifikacijami in ADR-ji; `spec-check.lock.yml` je iz njega prevedena datoteka.
+- `.github/workflows/spec-check.yml`: po združitvi pull requesta v `main` Claude Code s skillom `preverjanje-skladnosti` preveri skladnost sprememb s specifikacijami in ADR-ji.
 
 ## Dokumentacija
 
@@ -67,7 +67,6 @@ Splošno:
 - Drži se sloga datoteke, ki jo urejaš (zamik, narekovaji, podpičja). Ne preoblikuj kode, ki je ne spreminjaš, in ne poganjaj `ruff format`.
 - Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja; hook po vsakem urejanju odstrani neuporabljene uvoze. Če to ni mogoče, najprej dodaj uporabo in nato uvoz. Napaka hooka o nedefiniranem imenu je v tem vmesnem koraku pričakovana.
 - Brez bližnjic: brez praznih `catch` in `except: pass`, brez `NotImplementedError` in brez preskočenih testov (`skip`, `only`, `xfail`). To preverja `megalinter`.
-- Datotek `.github/workflows/*.lock.yml` ne urejaj ročno; po spremembi pripadajoče `.md` poženi `gh aw compile`.
 
 Backend:
 - Nov endpoint gre v obstoječi router domene. Router ima `prefix` in `tags`, nov router registriraj v `main.py`.
@@ -116,7 +115,7 @@ Omejitve so nastavljene v `.claude/settings.json` in veljajo za vse seje v tem r
 
 ## Skills in MCP
 
-- Skills so v `.claude/skills/`: `nov-endpoint` (nov endpoint FastAPI s shemo in testi) in `pisanje-testov` (testi po konvencijah tega projekta).
+- Skills so v `.claude/skills/`: `nov-endpoint` (nov endpoint FastAPI s shemo in testi), `pisanje-testov` (testi po konvencijah tega projekta) in `preverjanje-skladnosti` (pregled združenega pull requesta glede na specifikacije in ADR-je).
 - MCP strežnik GitHub je nastavljen v `.mcp.json` z naboroma orodij `default` in `actions`, samo za branje. Žeton je v okoljski spremenljivki `GITHUB_PAT`. Za Issues, PR in stanje cevovoda uporabi orodja `mcp__github__*`, ne `gh` ali `curl`. Če orodje manjka, povej, kateri nabor bi ga dodal, in `.mcp.json` ne spreminjaj sam.
 - `.mcp.json` vsebuje tudi strežnik `bookshelf` (glej spodaj).
 

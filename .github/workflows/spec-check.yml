@@ -1,0 +1,52 @@
+name: Spec check
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Številka združenega pull requesta
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  spec-check:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && 'main' || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Agent samo bere in zapise datoteki, zetona za GitHub nima
+      - name: Review changes
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npx --yes @anthropic-ai/claude-code@2.1.352 -p \
+            "Uporabi skill preverjanje-skladnosti za pull request #$PR. Povzetek zapiši v komentar.md. Če najdeš odstopanja, jih zapiši v issue.md, sicer te datoteke ne ustvari." \
+            --model sonnet \
+            --max-turns 60 \
+            --strict-mcp-config \
+            --allowedTools "Skill,Read,Grep,Glob,Write,Bash(git log *),Bash(git diff *),Bash(git show *)"
+
+      - name: Publish results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f issue.md ]; then
+            url=$(gh issue create --title "Neskladnost s specifikacijami v PR #$PR" --body-file issue.md)
+            printf '\nOdstopanja: %s\n' "$url" >> komentar.md
+          fi
+          gh pr comment "$PR" --body-file komentar.md

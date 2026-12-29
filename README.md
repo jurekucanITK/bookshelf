@@ -124,7 +124,7 @@ Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint
 
 Ločen workflow [`.github/workflows/agent-scan.yml`](.github/workflows/agent-scan.yml) s Cisco skill-scanner pregleda skille, z AgentShield pa `.mcp.json` in `.claude/`, ter rezultat objavi v komentarju pull requesta; zažene se samo, ko pull request spremeni `SKILL.md`, `.claude/` ali `.mcp.json`, in ni obvezna preverba.
 
-Po združitvi pull requesta v `main` agentni workflow [`.github/workflows/spec-check.md`](.github/workflows/spec-check.md) (GitHub Agentic Workflows, Copilot) spremembe primerja s specifikacijami in ADR-ji. K pull requestu doda komentar s povzetkom, ob odstopanjih pa ustvari še issue. Ročno se zažene s številko pull requesta.
+Po združitvi pull requesta v `main` workflow [`.github/workflows/spec-check.yml`](.github/workflows/spec-check.yml) zažene Claude Code, ki s skillom [`preverjanje-skladnosti`](.claude/skills/preverjanje-skladnosti/SKILL.md) spremembe primerja s specifikacijami in ADR-ji. Rezultat objavi v komentarju pull requesta, ob odstopanjih pa ustvari še issue. Ročno se zažene s številko pull requesta. GitHub Agentic Workflows (`gh aw`) niso uporabljeni, ker ne podpirajo paketa Copilot Student ([github/gh-aw#85187](https://github.com/github/gh-aw/issues/85187)).
 
 ### Namestitev
 

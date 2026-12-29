@@ -9,7 +9,6 @@
     "**/playwright-report/**",
     "**/test-results/**",
     "**/package-lock.json",
-    "**/*.lock.yml",
     "**/alembic/versions/**",
     "**/*.md"
   ]

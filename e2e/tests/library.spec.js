@@ -13,5 +13,5 @@ test('knjiga, najdena po ISBN, je po dodajanju v knjiznici z lokacijo', async ({
 
   const card = page.getByRole('main').getByRole('listitem').filter({ hasText: BOOKS.hobbit.title })
   await expect(card).toHaveCount(1)
-  await expect(card).toContainText('Napacna lokacija')
+  await expect(card).toContainText('Living room, shelf 2')
 })

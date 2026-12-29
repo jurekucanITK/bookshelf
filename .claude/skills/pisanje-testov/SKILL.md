@@ -1,6 +1,6 @@
 ---
 name: pisanje-testov
-description: Pisanje testov za BookShelf po konvencijah projekta (pytest za API in storitve backenda, Vitest za čiste funkcije frontenda) in povezovanje testov s kriteriji sprejemljivosti. Uporabi, ko dodajaš ali spreminjaš teste ali ko naloga zahteva teste za uporabniško zgodbo.
+description: Pisanje testov za BookShelf po konvencijah projekta (pytest za API in storitve backenda, Vitest za čiste funkcije frontenda, Playwright za E2E) in povezovanje testov s kriteriji sprejemljivosti. Uporabi, ko dodajaš ali spreminjaš teste ali ko naloga zahteva teste za uporabniško zgodbo.
 ---
 
 # Pisanje testov
@@ -47,9 +47,19 @@ def test_goal_rejects_zero_books(client, user):
 - Oblika: `import { expect, it } from 'vitest'`, `it('opis v slovenscini brez sumnikov', () => { ... })`, več `expect` v enem testu je v redu, če preverjajo isto pravilo.
 - Če testirana funkcija uvozi `api.js` (npr. `ApiError`), v testu zamenjaj Firebase z `vi.mock('./firebase.js', () => ({ auth: {} }))`, kot v `auth/errors.test.js`.
 
-## 4. Zagon
+## 4. E2E (Playwright)
+
+- Testi so v `e2e/tests/*.spec.js`, skupni koraki (`registerUser`, `openBookByIsbn`, `addToLibrary`, `openFromHeader`) in `BOOKS` pa v `e2e/tests/helpers.js`.
+- Vsak test prek vmesnika registrira svojega uporabnika (`registerUser`), zato so testi neodvisni in tečejo vzporedno.
+- Uporabljaj knjige iz `e2e/seed.sql` in jih poišči po ISBN (`openBookByIsbn`), da backend ne kliče Open Library. Novo knjigo dodaj v `seed.sql` in `BOOKS`.
+- Elemente išči po vlogi in labeli (`getByRole`, `getByLabel`), po potrebi znotraj `banner`, `main` ali `dialog`. `getByText` je samo za preverjanje vsebine.
+- Brez fiksnih čakanj (`waitForTimeout`); na rezultat počakaj z `await expect(...)`.
+- Na koncu osveži stran (`page.reload()`) in preveri, da je rezultat shranjen.
+- Ime testa je v slovenščini brez šumnikov in opiše pričakovan rezultat.
+
+## 5. Zagon
 
 1. `docker start bookshelf-test-db`
-2. Backend in frontend z ukazi iz AGENTS.md (razdelek Ukazi).
+2. Backend in frontend z ukazi iz AGENTS.md (razdelek Ukazi). Za E2E uporabi tamkajšnji ukaz pod "E2E testi"; prej ustavi razvojno okolje.
 3. Če test pade, najprej ugotovi, ali je napaka v kodi ali v testu, in to povej. Testa ne spreminjaj samo zato, da gre skozi, in obstoječih testov ne briši.
 4. V odgovoru navedi število testov pred in po spremembi ter preslikavo kriterij -> test.

@@ -122,6 +122,8 @@ Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene 
 
 Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint`, `build`, `test`, `e2e` in `megalinter` uspešni.
 
+Ločen workflow [`.github/workflows/agent-scan.yml`](.github/workflows/agent-scan.yml) s Cisco skill-scanner pregleda skille, z AgentShield pa `.mcp.json` in `.claude/`, ter rezultat objavi v komentarju pull requesta; zažene se samo, ko pull request spremeni `SKILL.md`, `.claude/` ali `.mcp.json`, in ni obvezna preverba.
+
 ### Namestitev
 
 - Frontend: Netlify

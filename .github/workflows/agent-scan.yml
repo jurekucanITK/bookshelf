@@ -1,0 +1,43 @@
+name: Agent scan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/SKILL.md"
+      - ".claude/**"
+      - ".mcp.json"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Oba skenerja samo bereta datoteke, streznikov MCP ne zaganjata
+      - name: Scan skills, settings and MCP config
+        run: |
+          mkdir "$RUNNER_TEMP/agent"
+          cp -r .mcp.json .claude "$RUNNER_TEMP/agent"
+          status=0
+          {
+            echo "## Varnostni pregled konfiguracije agenta"
+            echo
+            pipx run --spec cisco-ai-skill-scanner==2.3.4 skill-scanner scan-all .claude/skills \
+              --recursive --format markdown --detailed --fail-on-severity high || status=1
+            echo
+            npx --yes --package ecc-agentshield@1.6.0 agentshield scan \
+              --path "$RUNNER_TEMP/agent" --format markdown --min-severity high || status=1
+          } > comment.md
+          exit $status
+
+      - name: Comment results
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --body-file comment.md

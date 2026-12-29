@@ -22,3 +22,8 @@ coverage/
 
 # Osebne nastavitve Claude Code
 .claude/settings.local.json
+
+# E2E testi (Playwright)
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/

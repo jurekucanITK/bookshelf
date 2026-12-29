@@ -1,0 +1,76 @@
+name: bookshelf-e2e
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bookshelf_e2e
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "bookshelf_e2e"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:24-slim
+        RUN npm install -g firebase-tools@16.0.1
+        WORKDIR /app
+        COPY firebase.json .
+        CMD ["firebase", "emulators:start", "--only", "auth", "--project", "demo-bookshelf"]
+    ports:
+      - "9099:9099"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9099/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  backend:
+    build: ../backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/bookshelf_e2e
+      FIREBASE_AUTH_EMULATOR_HOST: auth:9099
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+
+  seed:
+    image: postgres:16
+    environment:
+      PGPASSWORD: postgres
+    volumes:
+      - ./seed.sql:/seed.sql:ro
+    command: ["psql", "-h", "db", "-U", "postgres", "-d", "bookshelf_e2e", "-v", "ON_ERROR_STOP=1", "-f", "/seed.sql"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_FIREBASE_AUTH_EMULATOR_URL: http://localhost:9099
+      VITE_FIREBASE_PROJECT_ID: demo-bookshelf
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    depends_on:
+      seed:
+        condition: service_completed_successfully

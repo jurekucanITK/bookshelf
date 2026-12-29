@@ -141,6 +141,61 @@ jobs:
             backend/coverage.xml
             frontend/coverage
 
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Start app
+        run: docker compose -f e2e/docker-compose.yml up -d --build --wait
+
+      - name: Run E2E tests
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - uses: actions/upload-artifact@v7
+        id: videos
+        if: failure()
+        with:
+          name: e2e-videos
+          path: e2e/test-results/**/*.webm
+          if-no-files-found: ignore
+
+      - name: Comment results
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          VIDEOS: ${{ steps.videos.outputs.artifact-url }}
+        run: |
+          results=e2e/test-results/results.json
+          {
+            echo "## E2E testi"
+            if [ -f "$results" ]; then
+              jq -r '"Uspešni: \(.stats.expected), neuspešni: \(.stats.unexpected)", "",
+                (.. | .specs? // empty | .[] | "- \(if .ok then "✅" else "❌" end) \(.title)")' "$results"
+            else
+              echo "Testi se niso zagnali, glej dnevnik joba."
+            fi
+            if [ -n "$VIDEOS" ]; then
+              echo
+              echo "[Videoposnetki neuspelih testov]($VIDEOS)"
+            fi
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md
+
   deploy:
     needs: [lint, build, test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

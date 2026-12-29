@@ -21,6 +21,11 @@ docker compose run --rm -e DATABASE_URL=postgresql://postgres:postgres@host.dock
 # lint, testi in build frontenda (oxlint, Vitest s pokritostjo, vite build)
 docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage && npm run build"
 
+# E2E testi (Playwright, Chromium); uporabljajo porta 5173 in 8000, zato prej ustavi razvojno okolje
+docker compose -f e2e/docker-compose.yml up -d --build --wait
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
+docker compose -f e2e/docker-compose.yml down   # iz korena repozitorija
+
 # hiter lint brez Dockerja (lokalna orodja, ki jih uporablja tudi hook)
 backend/.venv/Scripts/ruff check backend
 cd frontend && npx oxlint --deny-warnings
@@ -41,7 +46,8 @@ Testi backenda se ustavijo, če ime baze ne konča na `_test`. Testov nikoli ne 
 - `frontend/src/components/`: komponente. `frontend/src/auth/`: prijava in `RequireAuth`.
 - `frontend/src/api.js`: `apiFetch`, edini način klicanja backenda.
 - `frontend/src/*.js`: čiste funkcije s testi v `*.test.js` ob njih.
-- `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `deploy`.
+- `e2e/`: E2E testi s Playwrightom (`tests/*.spec.js`) in njihovo okolje (`docker-compose.yml` s Firebase Auth Emulatorjem, `seed.sql`).
+- `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `e2e` (samo ob pull requestu), `deploy`.
 
 ## Dokumentacija
 

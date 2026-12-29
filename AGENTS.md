@@ -47,7 +47,7 @@ Testi backenda se ustavijo, če ime baze ne konča na `_test`. Testov nikoli ne 
 - `frontend/src/api.js`: `apiFetch`, edini način klicanja backenda.
 - `frontend/src/*.js`: čiste funkcije s testi v `*.test.js` ob njih.
 - `e2e/`: E2E testi s Playwrightom (`tests/*.spec.js`) in njihovo okolje (`docker-compose.yml` s Firebase Auth Emulatorjem, `seed.sql`).
-- `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `e2e` (samo ob pull requestu), `deploy`.
+- `.github/workflows/ci-cd.yml`: cevovod `lint`, `build`, `test`, `e2e` in `megalinter` (samo ob pull requestu), `deploy`.
 
 ## Dokumentacija
 
@@ -64,6 +64,7 @@ Splošno:
 - Sporočila napak API (`detail`) in besedila v uporabniškem vmesniku so angleška.
 - Drži se sloga datoteke, ki jo urejaš (zamik, narekovaji, podpičja). Ne preoblikuj kode, ki je ne spreminjaš, in ne poganjaj `ruff format`.
 - Uvoz dodaj v istem urejanju kot kodo, ki ga uporablja; hook po vsakem urejanju odstrani neuporabljene uvoze. Če to ni mogoče, najprej dodaj uporabo in nato uvoz. Napaka hooka o nedefiniranem imenu je v tem vmesnem koraku pričakovana.
+- Brez bližnjic: brez praznih `catch` in `except: pass`, brez `NotImplementedError` in brez preskočenih testov (`skip`, `only`, `xfail`). To preverja `megalinter`.
 
 Backend:
 - Nov endpoint gre v obstoječi router domene. Router ima `prefix` in `tags`, nov router registriraj v `main.py`.

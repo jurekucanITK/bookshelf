@@ -1,0 +1,32 @@
+# Pregleda samo kodo, spremenjeno v pull requestu
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+APPLY_FIXES: none
+GITHUB_STATUS_REPORTER: false
+
+ENABLE_LINTERS:
+  - JAVASCRIPT_ES
+  - JSX_ESLINT
+  - PYTHON_RUFF
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+FILTER_REGEX_EXCLUDE: (node_modules/|dist/|coverage/|backend/alembic/versions/)
+
+JAVASCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+JSX_ESLINT_CONFIG_FILE: eslint.config.mjs
+PYTHON_RUFF_CONFIG_FILE: backend/pyproject.toml
+
+# Brez koncnic Semgrep v tem nacinu ne pregleda nobene datoteke
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_FILE_EXTENSIONS: [".py", ".js", ".jsx"]
+REPOSITORY_SEMGREP_RULESETS:
+  - p/python
+  - p/javascript
+  - p/react
+  - .semgrep/agent-shortcuts.yml
+
+# Samo ranljivosti v odvisnostih, za katere obstaja popravek
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS: ["--scanners", "vuln,misconfig"]
+REPOSITORY_TRIVY_ARGUMENTS: ["--scanners", "vuln", "--severity", "HIGH,CRITICAL", "--ignore-unfixed"]

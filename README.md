@@ -109,7 +109,7 @@ docker compose run --rm frontend sh -c "npm run lint && npm run test:coverage"
 
 ## CI/CD
 
-Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene ob vsakem pull requestu v `main` in ob vsakem pushu na `main`. Jobi `lint`, `build` in `test` tečejo vzporedno, ob pull requestu z njimi tudi `e2e`. `deploy` se zažene šele, ko so `lint`, `build` in `test` uspešni; na `e2e` ne čaka.
+Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene ob vsakem pull requestu v `main` in ob vsakem pushu na `main`. Jobi `lint`, `build` in `test` tečejo vzporedno, ob pull requestu z njimi tudi `e2e` in `megalinter`. `deploy` se zažene šele, ko so `lint`, `build` in `test` uspešni; na `e2e` in `megalinter` ne čaka.
 
 | Faza | Kaj naredi |
 | --- | --- |
@@ -117,9 +117,10 @@ Cevovod [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) se zažene 
 | `build` | Zgradi frontend (`vite build`) in backend kot Docker sliko. Rezultata shrani kot artefakta `frontend-dist` in `backend-image`. Odvisnosti npm in pip ter plasti Docker slike so predpomnjene. |
 | `test` | Zažene teste backenda (pytest na PostgreSQL servisu) in frontenda (Vitest). Poročilo o pokritosti shrani kot artefakt `coverage-report`. |
 | `e2e` | Samo ob pull requestu. Zažene aplikacijo z `e2e/docker-compose.yml` in teste Playwright v Chromiumu. Rezultate objavi v komentarju pull requesta, videoposnetke neuspelih testov pa shrani kot artefakt `e2e-videos`. |
+| `megalinter` | Samo ob pull requestu. V spremenjenih datotekah z ESLint, Ruff in Semgrep poišče napake in bližnjice (npr. prazen `catch`, preskočen test), z jscpd pa podvojeno kodo in s Trivy ranljive odvisnosti v celotnem repozitoriju. Poročilo shrani kot artefakt `megalinter-reports`. |
 | `deploy` | Samo ob pushu na `main`, v okolju `production`. Uporabi artefakte iz joba `build`: Docker sliko objavi v GitHub Container Registry in jo namesti na Render, `dist/` pa namesti na Netlify. Na koncu preveri, da sta frontend in backend dostopna. |
 
-Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint`, `build`, `test` in `e2e` uspešni.
+Veja `main` je zaščitena: pull request je mogoče združiti samo, če so `lint`, `build`, `test`, `e2e` in `megalinter` uspešni.
 
 ### Namestitev
 

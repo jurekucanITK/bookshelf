@@ -1,0 +1,28 @@
+rules:
+  - id: nedokoncana-implementacija
+    languages: [python]
+    severity: ERROR
+    message: Implementacija ni dokoncana (NotImplementedError).
+    pattern-either:
+      - pattern: raise NotImplementedError
+      - pattern: raise NotImplementedError(...)
+  - id: izlocen-test-js
+    languages: [javascript]
+    severity: ERROR
+    message: Test je preskocen ali pa izloci vse ostale.
+    pattern-either:
+      - pattern: $T.only(...)
+      - pattern: $T.skip(...)
+      - pattern: $T.fixme(...)
+      - pattern: $T.todo(...)
+    paths:
+      include: ["*.test.js", "*.spec.js"]
+  - id: izlocen-test-python
+    languages: [python]
+    severity: ERROR
+    message: Test je preskocen.
+    pattern-either:
+      - pattern: pytest.skip(...)
+      - pattern: pytest.mark.skip
+      - pattern: pytest.mark.skipif
+      - pattern: pytest.mark.xfail

@@ -6,6 +6,7 @@ Za zascito endpointa dodaj:      user: User = Depends(get_current_user)
 
 import json
 import logging
+import os
 from pathlib import Path
 
 import firebase_admin
@@ -23,7 +24,9 @@ logger = logging.getLogger("uvicorn.error")
 
 # Brez kljuca backend se vedno zazene, endpointi s prijavo pa vrnejo 503
 firebase_app = None
-if settings.firebase_credentials_json:
+if os.environ.get("FIREBASE_AUTH_EMULATOR_HOST"):
+    firebase_app = firebase_admin.initialize_app(options={"projectId": "demo-bookshelf"})
+elif settings.firebase_credentials_json:
     firebase_app = firebase_admin.initialize_app(
         credentials.Certificate(json.loads(settings.firebase_credentials_json))
     )

@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
+import { connectAuthEmulator, getAuth } from 'firebase/auth'
 
 // Spletna konfiguracija Firebase ni skrivnost (je v vsakem brskalniku),
 // dostop varujeta Firebase in preverjanje zetona na backendu.
@@ -16,3 +16,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
+
+if (env.VITE_FIREBASE_AUTH_EMULATOR_URL) {
+  connectAuthEmulator(auth, env.VITE_FIREBASE_AUTH_EMULATOR_URL, { disableWarnings: true })
+}
